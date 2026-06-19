@@ -1,4 +1,4 @@
-import { type AllSeelenCommandReturns, invoke, SeelenCommand, SeelenEvent, subscribe } from "@seelen-ui/lib";
+import { invoke, SeelenCommand, SeelenEvent, subscribe } from "@seelen-ui/lib";
 import { NotificationsMode, ToolbarJsScope } from "@seelen-ui/lib/types";
 import type { AppNotification, BluetoothDevice, KeyboardLayout, MediaPlayer, MediaDevice, NetworkAdapter, SystemLanguage, User, WidgetId } from "@seelen-ui/lib/types";
 import { throttle } from "lodash";
@@ -9,21 +9,22 @@ import { virtualDesktop } from "./system.svelte.ts";
 
 // ── Lazy Scope ────────────────────────────────────────────────────────────────
 
-class LazyScope<C extends SeelenCommand> {
+class LazyScope<T> {
   private _fetching = $state.raw(true);
-  private _data = $state.raw<AllSeelenCommandReturns[C] | null>(null);
+  private _data = $state.raw<T | null>(null);
   private _started = false;
 
   constructor(
-    private command: C,
+    private name: string,
     private event: SeelenEvent,
+    private fetcher: () => Promise<T>,
   ) {}
 
   get fetching(): boolean {
     return this._fetching;
   }
 
-  get data(): AllSeelenCommandReturns[C] | null {
+  get data(): T | null {
     return this._data;
   }
 
@@ -31,59 +32,68 @@ class LazyScope<C extends SeelenCommand> {
     if (this._started) return;
     this._started = true;
     subscribe(this.event, ({ payload }) => {
-      this._data = payload as AllSeelenCommandReturns[C];
+      this._data = payload as T;
       this._fetching = false;
     });
-    invoke(this.command as any).then((data) => {
+    this.fetcher().then((data) => {
       if (this._fetching) {
-        this._data = data as AllSeelenCommandReturns[C];
+        this._data = data;
         this._fetching = false;
       }
+    }).catch((err) => {
+      console.error(`LazyScope(${this.name}) fetch failed:`, err);
     });
   }
 }
 
 // ── Scopes (lazy — only initialized when first needed) ────────────────────────
 
-const _notifications = new LazyScope(SeelenCommand.GetNotifications, SeelenEvent.Notifications);
+const _notifications = new LazyScope("notifications", SeelenEvent.Notifications, () => invoke(SeelenCommand.GetNotifications));
 const _notificationsMode = new LazyScope(
-  SeelenCommand.GetNotificationsMode,
+  "notificationsMode",
   SeelenEvent.NotificationsModeChanged,
+  () => invoke(SeelenCommand.GetNotificationsMode),
 );
-const _mediaSessions = new LazyScope(SeelenCommand.GetMediaSessions, SeelenEvent.MediaSessions);
-const _mediaDevices = new LazyScope(SeelenCommand.GetMediaDevices, SeelenEvent.MediaDevices);
+const _mediaSessions = new LazyScope("mediaSessions", SeelenEvent.MediaSessions, () => invoke(SeelenCommand.GetMediaSessions));
+const _mediaDevices = new LazyScope("mediaDevices", SeelenEvent.MediaDevices, () => invoke(SeelenCommand.GetMediaDevices));
 const _networkOnline = new LazyScope(
-  SeelenCommand.GetNetworkInternetConnection,
+  "networkOnline",
   SeelenEvent.NetworkInternetConnection,
+  () => invoke(SeelenCommand.GetNetworkInternetConnection),
 );
 const _networkAdapters = new LazyScope(
-  SeelenCommand.GetNetworkAdapters,
+  "networkAdapters",
   SeelenEvent.NetworkAdapters,
+  () => invoke(SeelenCommand.GetNetworkAdapters),
 );
 const _networkLocalIp = new LazyScope(
-  SeelenCommand.GetNetworkDefaultLocalIp,
+  "networkLocalIp",
   SeelenEvent.NetworkDefaultLocalIp,
+  () => invoke(SeelenCommand.GetNetworkDefaultLocalIp),
 );
 const _languages = new LazyScope(
-  SeelenCommand.SystemGetLanguages,
+  "languages",
   SeelenEvent.SystemLanguagesChanged,
+  () => invoke(SeelenCommand.SystemGetLanguages),
 );
-const _imeState = new LazyScope(SeelenCommand.SystemGetImeState, SeelenEvent.SystemImeStateChanged);
-const _user = new LazyScope(SeelenCommand.GetUser, SeelenEvent.UserChanged);
+const _imeState = new LazyScope("imeState", SeelenEvent.SystemImeStateChanged, () => invoke(SeelenCommand.SystemGetImeState));
+const _user = new LazyScope("user", SeelenEvent.UserChanged, () => invoke(SeelenCommand.GetUser));
 const _bluetoothDevices = new LazyScope(
-  SeelenCommand.GetBluetoothDevices,
+  "bluetoothDevices",
   SeelenEvent.BluetoothDevicesChanged,
+  () => invoke(SeelenCommand.GetBluetoothDevices),
 );
-const _power = new LazyScope(SeelenCommand.GetPowerStatus, SeelenEvent.PowerStatus);
-const _powerMode = new LazyScope(SeelenCommand.GetPowerMode, SeelenEvent.PowerMode);
-const _batteries = new LazyScope(SeelenCommand.GetBatteries, SeelenEvent.BatteriesStatus);
-const _disks = new LazyScope(SeelenCommand.GetSystemDisks, SeelenEvent.SystemDisksChanged);
+const _power = new LazyScope("power", SeelenEvent.PowerStatus, () => invoke(SeelenCommand.GetPowerStatus));
+const _powerMode = new LazyScope("powerMode", SeelenEvent.PowerMode, () => invoke(SeelenCommand.GetPowerMode));
+const _batteries = new LazyScope("batteries", SeelenEvent.BatteriesStatus, () => invoke(SeelenCommand.GetBatteries));
+const _disks = new LazyScope("disks", SeelenEvent.SystemDisksChanged, () => invoke(SeelenCommand.GetSystemDisks));
 const _networkStatistics = new LazyScope(
-  SeelenCommand.GetSystemNetwork,
+  "networkStatistics",
   SeelenEvent.SystemNetworkChanged,
+  () => invoke(SeelenCommand.GetSystemNetwork),
 );
-const _memory = new LazyScope(SeelenCommand.GetSystemMemory, SeelenEvent.SystemMemoryChanged);
-const _cores = new LazyScope(SeelenCommand.GetSystemCores, SeelenEvent.SystemCoresChanged);
+const _memory = new LazyScope("memory", SeelenEvent.SystemMemoryChanged, () => invoke(SeelenCommand.GetSystemMemory));
+const _cores = new LazyScope("cores", SeelenEvent.SystemCoresChanged, () => invoke(SeelenCommand.GetSystemCores));
 
 // ── Date ─────────────────────────────────────────────────────────────────────
 
