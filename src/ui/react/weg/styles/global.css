@@ -1,0 +1,6 @@
+@import "libs/core/styles/weg.css";
+
+.ant-popover-container {
+  padding: 0 !important;
+  background-color: transparent !important;
+}
