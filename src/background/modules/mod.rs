@@ -98,3 +98,43 @@ macro_rules! event_manager {
         }
     };
 }
+
+#[macro_export]
+macro_rules! tauri_bridge {
+    // Form A: All events emit one SeelenEvent with data from an expression.
+    // Example: tauri_bridge!(get_clipboard_manager, ClipboardManager =>
+    //     SeelenEvent::ClipboardDataChanged, ClipboardManager::instance().get_data());
+    ($fn_name:ident, $manager:ty => $seelen_event:expr, $data:expr) => {
+        fn $fn_name() -> &'static $manager {
+            static TAURI_EVENT_REGISTRATION: std::sync::Once = std::sync::Once::new();
+            TAURI_EVENT_REGISTRATION.call_once(|| {
+                <$manager>::subscribe(|_| {
+                    crate::app::emit_to_webviews($seelen_event, $data);
+                });
+            });
+            <$manager>::instance()
+        }
+    };
+
+    // Form B: Each event variant maps to a different SeelenEvent with its own data.
+    // Supports optional bindings: Variant => ... or Variant(binding) => ...
+    // Example: tauri_bridge!(get_system_info, SystemInfo, SystemInfoEvent, {
+    //     DisksChanged => SeelenEvent::SystemDisksChanged, &*SystemInfo::instance().last_disks.lock(),
+    //     NetworkChanged => SeelenEvent::SystemNetworkChanged, &*SystemInfo::instance().last_networks.lock(),
+    // });
+    ($fn_name:ident, $manager:ty, $event_ty:ty, {
+        $($variant:ident $( ( $($binding:pat),* ) )? => $seelen_event:expr, $data:expr),+ $(,)?
+    }) => {
+        fn $fn_name() -> &'static $manager {
+            static TAURI_EVENT_REGISTRATION: std::sync::Once = std::sync::Once::new();
+            TAURI_EVENT_REGISTRATION.call_once(|| {
+                <$manager>::subscribe(|event| match event {
+                    $($event_ty::$variant $( ( $($binding),* ) )? => {
+                        crate::app::emit_to_webviews($seelen_event, $data);
+                    },)+
+                });
+            });
+            <$manager>::instance()
+        }
+    };
+}

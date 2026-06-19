@@ -195,7 +195,18 @@
     }
     return entry;
   }
+
+  function handleError(error: unknown) {
+    console.error("[FancyToolbar]", error);
+  }
 </script>
+
+<svelte:boundary onerror={handleError}>
+  {#snippet failed(error)}
+    <div style="display:flex;align-items:center;justify-content:center;height:40px;font-family:system-ui;font-size:0.8rem;color:var(--color-gray-500,#888);background:var(--color-gray-100,#eee);">
+      ⚠️ Toolbar Error: {error.message}
+    </div>
+  {/snippet}
 
 <div
   role="toolbar"
@@ -230,3 +241,4 @@
 
   <CornerAction />
 </div>
+</svelte:boundary>
