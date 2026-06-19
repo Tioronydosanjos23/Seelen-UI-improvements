@@ -1,6 +1,6 @@
 <script lang="ts">
   import { invoke, SeelenCommand } from "@seelen-ui/lib";
-  import { SeelenWegSide, WegMiddleClickAction, type UserAppWindow } from "@seelen-ui/lib/types";
+  import { SeelenWegSide, WegMiddleClickAction, type AppNotification, type UserAppWindow } from "@seelen-ui/lib/types";
   import { FileIcon } from "libs/ui/svelte/components/Icon/index.ts";
   import { t } from "../../i18n/index.ts";
   import type { AppOrFileWegItem } from "../../types.ts";
@@ -19,9 +19,9 @@
 
   let { item, windows, isOverlay = false }: Props = $props();
 
-  const settings = $derived(settingsState.value as any);
+  const settings = $derived(settingsState.value as Record<string, unknown>);
   const notificationsCount = $derived(
-    notifications.value.filter((n: any) => n.appUmid === item.umid).length,
+    notifications.value.filter((n: AppNotification) => n.appUmid === item.umid).length,
   );
   const itemLabel = $derived(
     settings?.showWindowTitle && windows.length ? windows[0]!.title : null,

@@ -29,14 +29,14 @@
 
   // ── Remote data fetching ─────────────────────────────────────────────────
 
-  let fetchedData = $state<Record<string, any>>({});
+  let fetchedData = $state<Record<string, unknown>>({});
 
   $effect(() => {
     const remoteData = self.remoteData ?? {};
     const intervals: Record<string, ReturnType<typeof setInterval>> = {};
     let mounted = true;
 
-    async function fetchKey(key: string, rd: any) {
+    async function fetchKey(key: string, rd: Record<string, unknown>) {
       if (!mounted) return;
       try {
         const response = await fetch(rd.url, rd.requestInit as RequestInit);
@@ -54,10 +54,10 @@
     for (const [key, rd] of Object.entries(remoteData)) {
       if (!rd) continue;
       fetchKey(key, rd);
-      if ((rd as any).updateIntervalSeconds) {
+      if ((rd as Record<string, unknown>).updateIntervalSeconds) {
         intervals[key] = setInterval(
           () => fetchKey(key, rd),
-          (rd as any).updateIntervalSeconds * 1000,
+          (rd as Record<string, unknown>).updateIntervalSeconds as number * 1000,
         );
       }
     }
@@ -78,7 +78,7 @@
 
     Widget.self.webview
       .listen(callbackEvent, ({ payload }) => {
-        const { key } = payload as any;
+        const { key } = payload as Record<string, unknown>;
         if (key === "remove") {
           toolbarActions.removeItem(self.id);
         }

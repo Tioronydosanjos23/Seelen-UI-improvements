@@ -12,7 +12,7 @@
   import { dockShouldBeHidden } from "../state/hidden.svelte.ts";
   import { getSeelenWegMenu } from "../dockMenu.ts";
   import { DND_PLUGINS, DND_SENSORS } from "libs/ui/dnd.ts";
-  import type { SwItem } from "../types.ts";
+  import type { SwItem, AppOrFileWegItem } from "../types.ts";
   import DraggableItem from "./DraggableItem.svelte";
   import Separator from "./items/Separator.svelte";
   import StartMenu from "./items/StartMenu.svelte";
@@ -21,7 +21,7 @@
   import MediaSession from "./items/MediaSession.svelte";
   import UserApplication from "./items/UserApplication.svelte";
 
-  const settings = $derived(settingsState.value as any);
+  const settings = $derived(settingsState.value as Record<string, unknown>);
   const isHorizontal = $derived(
     settings?.position === "Top" || settings?.position === "Bottom",
   );
@@ -47,7 +47,7 @@
       if (item.pinned && showPinned) {
         return true;
       }
-      return getWindowsForItem(item as any, windows).length > 0;
+      return getWindowsForItem(item as AppOrFileWegItem, windows).length > 0;
     });
   });
 
@@ -63,7 +63,7 @@
     });
   }
 
-  function handleDragOver(event: any) {
+  function handleDragOver(event: DragEvent) {
     const newItems = move(dockState.items, event);
     dockState.items = newItems;
   }
