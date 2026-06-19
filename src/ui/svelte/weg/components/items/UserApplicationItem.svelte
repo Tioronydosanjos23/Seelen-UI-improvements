@@ -4,12 +4,13 @@
   import { FileIcon } from "libs/ui/svelte/components/Icon/index.ts";
   import { t } from "../../i18n/index.ts";
   import type { AppOrFileWegItem } from "../../types.ts";
-  import { settingsState, getDockContextMenuAlignment } from "../../state/settings.svelte.ts";
+  import { settingsState } from "../../state/settings.svelte.ts";
   import { windowsState, focused } from "../../state/windows.svelte.ts";
   import { notifications } from "../../state/system.svelte.ts";
   import { isTouchPrimary } from "libs/ui/svelte/utils";
   import { getUserApplicationContextMenu, launchItem } from "../../appMenu.ts";
   import UserApplicationPreview from "./UserApplicationPreview.svelte";
+  import { getDockContextMenuAlignment } from "libs/ui/shared/weg/state-logic.ts";
 
   interface Props {
     item: AppOrFileWegItem;

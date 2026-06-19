@@ -3,9 +3,10 @@
   import { SpecificIcon } from "libs/ui/svelte/components/Icon/index.ts";
   import { t } from "../../i18n/index.ts";
   import type { StartMenuWegItem } from "../../types.ts";
-  import { settingsState, getDockContextMenuAlignment } from "../../state/settings.svelte.ts";
+  import { settingsState } from "../../state/settings.svelte.ts";
   import { getMenuForItem } from "../../generalMenu.ts";
   import { windowsState } from "../../state/windows.svelte.ts";
+  import { getDockContextMenuAlignment } from "libs/ui/shared/weg/state-logic.ts";
 
   interface Props {
     item: StartMenuWegItem;

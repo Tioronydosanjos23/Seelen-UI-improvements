@@ -1,13 +1,14 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { SwItem, AppOrFileWegItem } from "../types.ts";
-  import { settingsState, isHorizontalDock, getDockContextMenuAlignment } from "../state/settings.svelte.ts";
+  import { settingsState } from "../state/settings.svelte.ts";
   import { Alignment, SeelenWegSide } from "@seelen-ui/lib/types";
   import { t } from "../i18n/index.ts";
   import { interactables, getWindowsForItem } from "../state/windows.svelte.ts";
   import { createSortable } from "@dnd-kit/svelte/sortable";
   import { RestrictToHorizontalAxis, RestrictToVerticalAxis } from "@dnd-kit/abstract/modifiers";
   import { dockState } from "../state/items.svelte.ts";
+  import { isHorizontalDock, getDockContextMenuAlignment } from "libs/ui/shared/weg/state-logic.ts";
 
   interface Props {
     item: SwItem;
@@ -28,7 +29,7 @@
       return dockState.isReorderDisabled;
     },
     get modifiers() {
-      return [isHorizontalDock() ? RestrictToHorizontalAxis : RestrictToVerticalAxis];
+      return [isHorizontalDock(settingsState.position) ? RestrictToHorizontalAxis : RestrictToVerticalAxis];
     },
   });
 

@@ -35,59 +35,22 @@
       scale: scaleFactor,
     };
   });
+
+  function handleError(error: unknown) {
+    console.error("[Power Menu]", error);
+  }
 </script>
 
-<div
-  class="power-menu-overlay"
-  role="menu"
-  tabindex="-1"
-  onclick={onCancel}
-  onkeydown={(e) => {
-    if (e.key === "Escape") {
-      onCancel();
-    }
-  }}
->
-  {#if menu}
-    <div
-      class="power-menu"
-      style:position="fixed"
-      style:left={menu.x + "px"}
-      style:top={menu.y + "px"}
-      style:width={menu.width + "px"}
-      style:height={menu.height + "px"}
-      style:transform={`scale(${menu.scale})`}
-      style:transform-origin="left top"
-    >
-      <div class="power-menu-user">
-        {#if state.user.profilePicturePath}
-          <img
-            class="power-menu-user-profile"
-            src={convertFileSrc(state.user.profilePicturePath)}
-            alt=""
-          />
-        {:else}
-          <MissingIcon class="power-menu-user-profile" />
-        {/if}
-        <div class="power-menu-user-email">
-          {state.user.email}
-        </div>
-      </div>
-      <div class="power-menu-bye-bye">{$t("goodbye", { 0: state.user.name })}</div>
-      <ul class="power-menu-list">
-        {#each options as option}
-          <li>
-            <button onclick={option.onClick} class="power-menu-item">
-              <Icon iconName={option.icon as IconName} />
-              <span class="power-menu-item-label">{$t(option.key)}</span>
-            </button>
-          </li>
-        {/each}
-      </ul>
-      <!-- <div class="power-menu-uptime">{$t("uptime")}: 2 hours 30 minutes</div> -->
-    </div>
-  {/if}
+<svelte:boundary onerror={handleError}>
+  {#snippet failed(error)}
+    <div style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:system-ui;color:var(--color-gray-700,#444);background:var(--color-gray-50,#fafafa);text-align:center;padding:2rem;">
+      <div>
+        <div style="font-size:2rem;margin-bottom:1rem;">⚠️</div>
+        <h2 style="font-size:1rem;font-weight:600;margin-bottom:0.5rem;">Power Menu Error</h2>
+        <p style="font-size:0.8rem;color:var(--color-gray-500,#888);">{error.message}</p>
+  </div>
 </div>
+</svelte:boundary>
 
 <style>
   :global(body) {

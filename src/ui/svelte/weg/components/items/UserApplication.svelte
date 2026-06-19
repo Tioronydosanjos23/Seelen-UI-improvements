@@ -1,9 +1,10 @@
 <script lang="ts">
   import type { AppOrFileWegItem } from "../../types.ts";
   import { settingsState } from "../../state/settings.svelte.ts";
-  import { interactables, getWindowsForItem } from "../../state/windows.svelte.ts";
+  import { interactables } from "../../state/windows.svelte.ts";
   import { isTouchPrimary } from "libs/ui/svelte/utils";
   import UserApplicationItem from "./UserApplicationItem.svelte";
+  import { getWindowsForItem } from "libs/ui/shared/weg/state-logic.ts";
 
   interface Props {
     item: AppOrFileWegItem;

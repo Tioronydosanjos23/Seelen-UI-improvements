@@ -6,10 +6,11 @@
   import { convertFileSrc, invoke as tauriInvoke } from "@tauri-apps/api/core";
   import { t } from "../../i18n/index.ts";
   import type { MediaWegItem } from "../../types.ts";
-  import { settingsState, getDockContextMenuAlignment } from "../../state/settings.svelte.ts";
+  import { settingsState } from "../../state/settings.svelte.ts";
   import { getMenuForItem } from "../../generalMenu.ts";
   import { players } from "../../state/system.svelte.ts";
   import { calcLuminance } from "../../application.ts";
+  import { getDockContextMenuAlignment } from "libs/ui/shared/weg/state-logic.ts";
 
   interface Props {
     item: MediaWegItem;

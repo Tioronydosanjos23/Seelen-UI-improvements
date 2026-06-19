@@ -1,6 +1,9 @@
 import { invoke, RuntimeStyleSheet, SeelenCommand, Settings, Widget } from "@seelen-ui/lib";
-import { Alignment, FancyToolbarSide, HideMode, SeelenWegSide } from "@seelen-ui/lib/types";
+import { FancyToolbarSide, HideMode, SeelenWegSide } from "@seelen-ui/lib/types";
 import { isTouchPrimary, lazyRune } from "libs/ui/svelte/utils";
+import { isHorizontalDock, getDockContextMenuAlignment } from "libs/ui/shared/weg/state-logic.ts";
+
+export { isHorizontalDock, getDockContextMenuAlignment };
 import { locale } from "../i18n/index.ts";
 import { declareDocumentAsLayeredHitbox } from "libs/ui/react/utils/layered.ts";
 import { systemState } from "./system.svelte.ts";
@@ -47,27 +50,6 @@ export const settingsState = {
     return (this.value?.margin ?? 0) as number;
   },
 };
-
-export function isHorizontalDock(): boolean {
-  const pos = settingsState.position;
-  return pos === SeelenWegSide.Top || pos === SeelenWegSide.Bottom;
-}
-
-export function getDockContextMenuAlignment(position: SeelenWegSide): {
-  alignX: Alignment;
-  alignY: Alignment;
-} {
-  switch (position) {
-    case SeelenWegSide.Bottom:
-      return { alignX: Alignment.Center, alignY: Alignment.End };
-    case SeelenWegSide.Top:
-      return { alignX: Alignment.Center, alignY: Alignment.Start };
-    case SeelenWegSide.Left:
-      return { alignX: Alignment.Start, alignY: Alignment.Center };
-    case SeelenWegSide.Right:
-      return { alignX: Alignment.End, alignY: Alignment.Center };
-  }
-}
 
 const workArea = {
   get value() {
