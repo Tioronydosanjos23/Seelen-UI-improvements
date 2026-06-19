@@ -6,7 +6,7 @@ import { emit, emitTo } from "@tauri-apps/api/event";
 const ActionsScope = {
   SeelenCommand,
   SeelenEvent,
-  invoke(command: SeelenCommand, args?: any) { // intentionally any: sandbox execution args are dynamic
+  invoke(command: SeelenCommand, args?: Record<string, unknown>) {
     invoke(command, args);
   },
   emit(event: SeelenEvent, payload?: unknown) {
