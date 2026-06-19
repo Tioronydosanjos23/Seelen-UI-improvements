@@ -2,6 +2,7 @@
   import { Widget } from "@seelen-ui/lib";
   import type { ContextMenuItem, ContextMenuCallbackPayload } from "@seelen-ui/lib/types";
   import { Icon } from "libs/ui/svelte/components/Icon";
+  import type { IconName } from "libs/ui/icons";
   import { emitTo } from "@tauri-apps/api/event";
   import { state as gState } from "./state.svelte";
 
@@ -55,7 +56,7 @@
   {#if item.icon?.startsWith("http://asset.localhost")}
     <img class="menu-item-img-icon" src={item.icon} alt="" />
   {:else}
-    <Icon iconName={item.icon as any} />
+    <Icon iconName={item.icon as IconName} />
   {/if}
   <span class="menu-item-label">{item.label}</span>
 </button>

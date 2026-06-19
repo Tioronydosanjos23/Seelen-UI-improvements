@@ -55,7 +55,7 @@ export function WidgetConfiguration({
     return <div>404</div>;
   }
 
-  const onConfigChange = (key: string, value: any) => {
+  const onConfigChange = (key: string, value: unknown) => {
     if (monitorId) {
       patchMonitor(monitorId, widgetId, { [key]: value });
       return;

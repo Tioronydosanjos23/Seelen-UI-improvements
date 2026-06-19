@@ -5,6 +5,7 @@ import { LogicalSize } from "@tauri-apps/api/window";
 import { Icon } from "libs/ui/react/components/Icon";
 import { ErrorBoundary } from "libs/ui/react/components/ErrorBoundary";
 import { useEffect } from "preact/hooks";
+import type { IconName } from "libs/ui/icons.ts";
 
 const currentWidget = Widget.getCurrent();
 const state = signal<Dialog | null>(null);
@@ -67,7 +68,7 @@ function SluPopupContent({ entry }: { entry: IDialogContent }) {
         </p>
       );
     case "icon":
-      return <Icon className="icon" iconName={entry.name as any} style={entry.styles || {}} />;
+      return <Icon className="icon" iconName={entry.name as IconName} style={entry.styles || {}} />;
     case "image":
       return <img className="image" src={entry.href} style={entry.styles || {}} alt="" />;
     case "button":

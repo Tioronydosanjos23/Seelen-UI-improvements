@@ -1,5 +1,5 @@
 declare module "real-react-dom/server" {
-  export function renderToStaticMarkup(element: any): string;
+  export function renderToStaticMarkup(element: unknown): string;
 }
 
 declare module "*.css" {
@@ -32,7 +32,7 @@ interface Window {
         label?: string;
       };
     };
-    invoke: any;
+    invoke: (...args: unknown[]) => Promise<unknown>;
   };
   __SLU_WIDGET: import("@seelen-ui/lib/types").Widget;
 }
