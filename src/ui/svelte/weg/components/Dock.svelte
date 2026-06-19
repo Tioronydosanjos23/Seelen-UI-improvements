@@ -66,6 +66,32 @@
     const newItems = move(dockState.items, event);
     dockState.items = newItems;
   }
+
+  const MAX_SCALE = 1.5;
+  const RANGE = 150;
+
+  function handleDockMouseMove(event: MouseEvent) {
+    if (!isHorizontal) return;
+    const container = event.currentTarget as HTMLElement;
+    const items = container.querySelectorAll<HTMLElement>('.weg-item-drag-container');
+    const mouseX = event.clientX;
+
+    items.forEach((item) => {
+      const rect = item.getBoundingClientRect();
+      const itemCenter = rect.left + rect.width / 2;
+      const distance = Math.abs(mouseX - itemCenter);
+      const scale = Math.max(1, MAX_SCALE - (distance / RANGE) * (MAX_SCALE - 1));
+      item.style.setProperty('--item-scale', scale.toString());
+    });
+  }
+
+  function handleDockMouseLeave() {
+    if (!isHorizontal) return;
+    const items = document.querySelectorAll<HTMLElement>('.weg-item-drag-container');
+    items.forEach((item) => {
+      item.style.setProperty('--item-scale', '1');
+    });
+  }
 </script>
 
 <div
@@ -82,8 +108,12 @@
 >
   <BackgroundByLayers id="weg-background" class="" />
   <div class="weg-items-container">
-    <DragDropProvider plugins={DND_PLUGINS} sensors={DND_SENSORS} onDragOver={handleDragOver}>
-      <div class="weg-items">
+    <DragDropProvider plugins={DND_PLUGINS} sensors={DND_SENSITORS} onDragOver={handleDragOver}>
+      <div
+        class="weg-items"
+        onmousemove={handleDockMouseMove}
+        onmouseleave={handleDockMouseLeave}
+      >
         {#if isEmpty}
           <span class="weg-empty-state-label">{$t("weg.empty")}</span>
         {:else}

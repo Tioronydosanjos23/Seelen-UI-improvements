@@ -1,0 +1,25 @@
+body {
+  background-color: transparent;
+  overflow: hidden;
+
+  > #root,
+  > #app {
+    width: min-content;
+    height: min-content;
+    padding: 12px; // acts as margin from pointer and content
+  }
+}
+
+.tooltip {
+  max-width: 500px;
+  padding: 6px 8px;
+
+  border-radius: 10px;
+
+  background: var(--glass-bg, var(--slu-std-bg-color));
+  backdrop-filter: blur(var(--glass-blur, 20px));
+  -webkit-backdrop-filter: blur(var(--glass-blur, 20px));
+  border: var(--glass-border, none);
+  box-shadow: var(--glass-shadow, var(--shadow-m));
+  font-size: 0.8rem;
+}

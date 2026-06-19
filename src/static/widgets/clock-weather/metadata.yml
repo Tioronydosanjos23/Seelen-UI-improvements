@@ -1,0 +1,9 @@
+id: "@seelen/clock-weather"
+icon: FaClock
+metadata:
+  displayName: Clock & Weather
+  description: macOS-style clock and weather widget
+instances: Single
+loader: Internal
+preset: Overlay
+lazy: true
